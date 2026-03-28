@@ -66,7 +66,108 @@ Wow! Jittering reveals that there are many more datapoints, and that many are st
 
 ## Exercise 4
 
+Linear model with m_bty predicting score by bty_avg
+```{r}
+m_bty <- lm(score ~ bty_avg, data = evals)
+summary(m_bty)
+```
 
-## Hint
+A one point increase in beauty rating increases evaluation by .067 points on evaluation.
 
-For Exercise 12, the `relevel()` function can be helpful!
+## Exercise 5
+
+This plot adds the line of best fit. 
+```{r}
+ggplot(evals, aes(x = bty_avg, y = score)) +
+  geom_jitter() +
+  geom_smooth(method = "lm", color = "orange", se = FALSE) +
+  labs(
+    title = "Evaluation Score vs. Beauty Rating",
+    x = "Average Beauty Rating",
+    y = "Score"
+  ) +
+  theme_minimal()
+```
+
+## Exercise 6
+
+Scores change by 0.067 for each unit increase in beauty point rating. The intercept (3.88) represents the evaluation score for someone with a beauty rating of 0. This isn't too meaningful here, since nobody has a score of 0. R-squared = 0.035. Beauty ratings explain 3.5% of the variance in evaluation score. This souds like beauty rating is not a big deal in its relationship with score, since 96% of variance in score is unexplained by beauty. The certainty around the line (that we turned off) would likely be quite close to the line itself, given the large N in the dataset. But if we look at the scatterplot and the R-squared (amongst other statstics), this positive slope might not mean much (while the shading and the line might lead us to believe it is meaningful).
+
+## Exercise 7 (Part 3 #1)
+
+The reference group here is females (since male = 1). The coefficient for the "gendermale" variable shows that males are rated 0.142 rating points higher than females. Predicted for female = 4.09 (i.e., the intercept). Predicted for male = 4.151.
+Take a look at the model output. What’s the reference level? What do the coefficients tell you about how evaluation scores differ between male and female professors? Write the predicted mean evaluation score for each gender.
+
+## Exercise 8 
+
+```{r}
+evals <- evals %>%
+  mutate(
+    rank_relevel = relevel(as.factor(rank), ref = "tenure track"), 
+    tenure_eligible = if_else(rank == "teaching", "no", "yes")
+  )
+
+rank_1 <- lm(score ~ rank, data = evals)
+rank_2 <- lm(score ~ rank_relevel, data = evals)
+rank_3 <- lm(score ~ tenure_eligible, data = evals)
+
+tidy(rank_1)
+tidy(rank_2)
+tidy(rank_3)
+```
+
+## Exercise 9
+
+Model 1 used the rank variable, which we did not define a reference group for. It defaulted to using "teaching" as the reference group. It shows that those in tenure track or in tenured positions both get lower scores than teaching faculty (which makes sense!). 
+
+The only difference with model 2 was that the reference group is now "tenure track" professors. The results show that teaching professors get higher ratings than tenure track professors (b = 0.130), and that tenured professors get lower ratings than tenure track professors (b = -0.0155).
+
+Model 3 was a slightly different question, which asked whether those eligible for tenure (i.e., those who are tenured and those who are on the tenure track; or those who aren't teaching faculty), on average, differ in their scores from teaching faculty. Results showed that those eligible for tenure score lower than teaching faculty (b = -0.141).
+
+## Exercise 10
+
+```{r}
+summary(rank_1)
+summary(rank_3)
+```
+
+R-squared values ranged from 0.0115 to 0.01163. This shows that rank doesn't explain much (less than 2% of variance in evaluation scores).
+
+## Exercise 11-14 (Part 3)
+
+```{r}
+m_bty <- lm(score ~ bty_avg, data = evals)
+
+m_bty_gen <- lm(score ~ bty_avg + gender, data = evals)
+
+summary(m_bty)
+summary(m_bty_gen)
+```
+
+Strangely, the beauty coefficient increased slightly, from 0.067 to 0.074. For two professors with the same beauty rating, gender still does shift the predicted score (b = 0.1724). The change in R-squared is 0.024, which is not a lot. 
+
+```{r}
+m_bty_rank <- lm(score ~ bty_avg + rank, data = evals)
+
+summary(m_bty_rank)
+```
+
+Given that two people have the same beauty score, a tenured professor is predicted to score 0.13 points lower than a teaching faculty. 
+
+As an aside, I was interested to see whether there was an interaction between beauty and gender (i.e., does the benefit from beauty differ by gender?)
+```{r}
+ggplot(evals, aes(x = bty_avg, y = score, color = gender)) +
+  geom_jitter() +
+  geom_smooth(method = "lm", se = FALSE) +
+  labs(
+    title = "Interaction of Beauty and Gender on Evaluation Scores",
+    x = "Average Beauty Rating",
+    y = "Evaluation Score",
+    color = "Gender"
+  ) +
+  theme_minimal()
+```
+
+Interesting and unexpected! The 'beauty bonus' seems to matter more for males professors more than female professors?
+
+## 
