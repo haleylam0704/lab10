@@ -136,20 +136,20 @@ R-squared values ranged from 0.0115 to 0.01163. This shows that rank doesn't exp
 ## Exercise 11-14 (Part 3)
 
 ```{r}
-m_bty <- lm(score ~ bty_avg, data = evals)
+model_bty <- lm(score ~ bty_avg, data = evals)
 
-m_bty_gen <- lm(score ~ bty_avg + gender, data = evals)
+model_bty_gen <- lm(score ~ bty_avg + gender, data = evals)
 
-summary(m_bty)
-summary(m_bty_gen)
+summary(model_bty)
+summary(model_bty_gen)
 ```
 
 Strangely, the beauty coefficient increased slightly, from 0.067 to 0.074. For two professors with the same beauty rating, gender still does shift the predicted score (b = 0.1724). The change in R-squared is 0.024, which is not a lot. 
 
 ```{r}
-m_bty_rank <- lm(score ~ bty_avg + rank, data = evals)
+model_bty_rank <- lm(score ~ bty_avg + rank, data = evals)
 
-summary(m_bty_rank)
+summary(model_bty_rank)
 ```
 
 Given that two people have the same beauty score, a tenured professor is predicted to score 0.13 points lower than a teaching faculty. 
@@ -170,4 +170,40 @@ ggplot(evals, aes(x = bty_avg, y = score, color = gender)) +
 
 Interesting and unexpected! The 'beauty bonus' seems to matter more for males professors more than female professors?
 
-## 
+## Exercise 15-16 (Part 5)
+
+Although I think that theoretically, all variables can be associated with score, I'll pick # of profs.
+```{r}
+model_worst <- lm(score ~ cls_profs, data = evals)
+
+summary(model_worst)
+```
+
+## Exercise 17-18
+
+We should not include the cls_did_eval variable, because it would create multicollinearity issues with variables like cls_perc_eval and cls_students (cls_perc_eval is redundant with both those variables).
+```{r}
+model_full <- lm(score ~ rank + ethnicity + gender + language + age + 
+             cls_perc_eval + cls_students + cls_level + 
+             cls_profs + cls_credits + bty_avg, data = evals)
+
+summary(model_full)
+```
+
+## Exercise 19-20
+
+The adjusted R-squared for the full model = .1412. I went all the way until R-squared decreased. Removing the language variable (although non-significant) decreased the adjusted R-squared. This is the final model: 
+```{r}
+model_final <- lm(score ~ ethnicity + gender + language + age + 
+              cls_perc_eval + cls_credits + bty_avg, data = evals)
+summary(model_final)
+```
+
+A one-unit increase in percentage who filled out the evaluation is associated with a 0.005 increase in score for the professor. A one-credit course is associated with a 0.52 score above a non-one-credit (3-credit?) course. 
+
+## Exercise 21-22
+
+Based on the model, a 'perfect' professor at UT Austin would look something like: 1) not a minority 2) male 3) young 4) attractive professor.
+
+It would be overgeneralizing if we were to conclude this about all professors. We'd have to know the sample of UT Austin students, who might look for very different things compared to students elsewhere. A UT Austin school system might also have different ways of sending out or requiring or encouraging evaluations than other universities, which might also affect the scores that students give. Also, there may be unmeasured confounders that truly 'cause' differences in evaluation scores, if our goal is to find such causes. 
+

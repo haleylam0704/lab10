@@ -312,11 +312,11 @@ doesn’t explain much (less than 2% of variance in evaluation scores).
 ## Exercise 11-14 (Part 3)
 
 ``` r
-m_bty <- lm(score ~ bty_avg, data = evals)
+model_bty <- lm(score ~ bty_avg, data = evals)
 
-m_bty_gen <- lm(score ~ bty_avg + gender, data = evals)
+model_bty_gen <- lm(score ~ bty_avg + gender, data = evals)
 
-summary(m_bty)
+summary(model_bty)
 ```
 
     ## 
@@ -339,7 +339,7 @@ summary(m_bty)
     ## F-statistic: 16.73 on 1 and 461 DF,  p-value: 5.083e-05
 
 ``` r
-summary(m_bty_gen)
+summary(model_bty_gen)
 ```
 
     ## 
@@ -368,9 +368,9 @@ shift the predicted score (b = 0.1724). The change in R-squared is
 0.024, which is not a lot.
 
 ``` r
-m_bty_rank <- lm(score ~ bty_avg + rank, data = evals)
+model_bty_rank <- lm(score ~ bty_avg + rank, data = evals)
 
-summary(m_bty_rank)
+summary(model_bty_rank)
 ```
 
     ## 
@@ -421,4 +421,137 @@ ggplot(evals, aes(x = bty_avg, y = score, color = gender)) +
 Interesting and unexpected! The ‘beauty bonus’ seems to matter more for
 males professors more than female professors?
 
-## 
+## Exercise 15-16 (Part 5)
+
+Although I think that theoretically, all variables can be associated
+with score, I’ll pick \# of profs.
+
+``` r
+model_worst <- lm(score ~ cls_profs, data = evals)
+
+summary(model_worst)
+```
+
+    ## 
+    ## Call:
+    ## lm(formula = score ~ cls_profs, data = evals)
+    ## 
+    ## Residuals:
+    ##     Min      1Q  Median      3Q     Max 
+    ## -1.8554 -0.3846  0.1154  0.4154  0.8446 
+    ## 
+    ## Coefficients:
+    ##                 Estimate Std. Error t value Pr(>|t|)    
+    ## (Intercept)      4.18464    0.03111 134.493   <2e-16 ***
+    ## cls_profssingle -0.02923    0.05343  -0.547    0.585    
+    ## ---
+    ## Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+    ## 
+    ## Residual standard error: 0.5443 on 461 degrees of freedom
+    ## Multiple R-squared:  0.0006486,  Adjusted R-squared:  -0.001519 
+    ## F-statistic: 0.2992 on 1 and 461 DF,  p-value: 0.5847
+
+## Exercise 17-18
+
+We should not include the cls_did_eval variable, because it would create
+multicollinearity issues with variables like cls_perc_eval and
+cls_students (cls_perc_eval is redundant with both those variables).
+
+``` r
+model_full <- lm(score ~ rank + ethnicity + gender + language + age + 
+             cls_perc_eval + cls_students + cls_level + 
+             cls_profs + cls_credits + bty_avg, data = evals)
+
+summary(model_full)
+```
+
+    ## 
+    ## Call:
+    ## lm(formula = score ~ rank + ethnicity + gender + language + age + 
+    ##     cls_perc_eval + cls_students + cls_level + cls_profs + cls_credits + 
+    ##     bty_avg, data = evals)
+    ## 
+    ## Residuals:
+    ##      Min       1Q   Median       3Q      Max 
+    ## -1.84482 -0.31367  0.08559  0.35732  1.10105 
+    ## 
+    ## Coefficients:
+    ##                         Estimate Std. Error t value Pr(>|t|)    
+    ## (Intercept)            3.5305036  0.2408200  14.660  < 2e-16 ***
+    ## ranktenure track      -0.1070121  0.0820250  -1.305 0.192687    
+    ## ranktenured           -0.0450371  0.0652185  -0.691 0.490199    
+    ## ethnicitynot minority  0.1869649  0.0775329   2.411 0.016290 *  
+    ## gendermale             0.1786166  0.0515346   3.466 0.000579 ***
+    ## languagenon-english   -0.1268254  0.1080358  -1.174 0.241048    
+    ## age                   -0.0066498  0.0030830  -2.157 0.031542 *  
+    ## cls_perc_eval          0.0056996  0.0015514   3.674 0.000268 ***
+    ## cls_students           0.0004455  0.0003585   1.243 0.214596    
+    ## cls_levelupper         0.0187105  0.0555833   0.337 0.736560    
+    ## cls_profssingle       -0.0085751  0.0513527  -0.167 0.867458    
+    ## cls_creditsone credit  0.5087427  0.1170130   4.348  1.7e-05 ***
+    ## bty_avg                0.0612651  0.0166755   3.674 0.000268 ***
+    ## ---
+    ## Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+    ## 
+    ## Residual standard error: 0.504 on 450 degrees of freedom
+    ## Multiple R-squared:  0.1635, Adjusted R-squared:  0.1412 
+    ## F-statistic: 7.331 on 12 and 450 DF,  p-value: 2.406e-12
+
+## Exercise 19-20
+
+The adjusted R-squared for the full model = .1412. I went all the way
+until R-squared decreased. Removing the language variable (although
+non-significant) decreased the adjusted R-squared. This is the final
+model:
+
+``` r
+model_final <- lm(score ~ ethnicity + gender + language + age + 
+              cls_perc_eval + cls_credits + bty_avg, data = evals)
+summary(model_final)
+```
+
+    ## 
+    ## Call:
+    ## lm(formula = score ~ ethnicity + gender + language + age + cls_perc_eval + 
+    ##     cls_credits + bty_avg, data = evals)
+    ## 
+    ## Residuals:
+    ##     Min      1Q  Median      3Q     Max 
+    ## -1.9067 -0.3103  0.0849  0.3712  1.0611 
+    ## 
+    ## Coefficients:
+    ##                        Estimate Std. Error t value Pr(>|t|)    
+    ## (Intercept)            3.446967   0.203191  16.964  < 2e-16 ***
+    ## ethnicitynot minority  0.204710   0.074710   2.740 0.006384 ** 
+    ## gendermale             0.184780   0.049889   3.704 0.000238 ***
+    ## languagenon-english   -0.161463   0.103213  -1.564 0.118427    
+    ## age                   -0.005008   0.002606  -1.922 0.055289 .  
+    ## cls_perc_eval          0.005094   0.001438   3.543 0.000436 ***
+    ## cls_creditsone credit  0.515065   0.104860   4.912 1.26e-06 ***
+    ## bty_avg                0.064996   0.016327   3.981 7.99e-05 ***
+    ## ---
+    ## Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+    ## 
+    ## Residual standard error: 0.503 on 455 degrees of freedom
+    ## Multiple R-squared:  0.1576, Adjusted R-squared:  0.1446 
+    ## F-statistic: 12.16 on 7 and 455 DF,  p-value: 2.879e-14
+
+A one-unit increase in percentage who filled out the evaluation is
+associated with a 0.005 increase in score for the professor. A
+one-credit course is associated with a 0.52 score above a non-one-credit
+(3-credit?) course.
+
+## Exercise 21-22
+
+Based on the model, a ‘perfect’ professor at UT Austin would look
+something like: 1) not a minority 2) male 3) young 4) attractive
+professor.
+
+It would be overgeneralizing if we were to conclude this about all
+professors. We’d have to know the sample of UT Austin students, who
+might look for very different things compared to students elsewhere. A
+UT Austin school system might also have different ways of sending out or
+requiring or encouraging evaluations than other universities, which
+might also affect the scores that students give. Also, there may be
+unmeasured confounders that truly ‘cause’ differences in evaluation
+scores, if our goal is to find such causes.
